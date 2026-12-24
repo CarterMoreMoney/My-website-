@@ -67,6 +67,7 @@ function sync() {
   $("#prev").style.opacity = i === 0 ? .3 : 1; $("#next").style.opacity = i === items.length - 1 ? .3 : 1;
   cur = i;
 }
+window.TV = { rail, hung, items, pitch, calm };
 const goTo = i => rail.scrollTo({ left: i * pitch(), behavior: calm ? "auto" : "smooth" });
 rail.addEventListener("scroll", () => { wake(); sync(); }, { passive: true });
 $("#prev").onclick = () => goTo(cur - 1); $("#next").onclick = () => goTo(cur + 1);
@@ -261,12 +262,14 @@ new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); 
 /* ---------- sneakers: each pair drops in and squashes on landing ---------- */
 const kicks = PIECES.filter(p => p.in === "sneakers" && p.cut && !p.sold).slice(0, 5), shoe = $("#shoe"), shadow = $("#shadow");
 $("#pairs").innerHTML = kicks.map((p, i) => `<button data-pair="${i}" aria-label="${esc(p.name)}" style="background:${paint(p).wall}"><img src="images/${esc(p.photo)}" alt="" loading="lazy"></button>`).join("");
+TV.kicks = kicks;
 function stomp(i, quiet) {
   const p = kicks[i]; $("#kicks").style.setProperty("--k", paint(p).wall);
   shoe.firstChild.src = `images/${p.photo}`; shoe.setAttribute("aria-label", `See ${p.name} and more sneakers`);
   $("#kickname").textContent = p.name; $("#kicknote").textContent = p.note || "";
   shoe.dataset.room = $("#kickopen").dataset.open = p.id;
   [...$("#pairs").children].forEach((b, k) => b.setAttribute("aria-pressed", k === i));
+  TV.pair = i; document.dispatchEvent(new CustomEvent("pair", { detail: i }));
   if (calm || quiet) return;
   const o = { duration: 760, easing: "linear" };
   shoe.firstChild.animate([{ transform: "translateY(-120%) rotate(-24deg)", easing: "cubic-bezier(.6,0,.9,.6)" }, { transform: "none", offset: .42, easing: "ease-out" }, { transform: "scale(1.07,.84)", offset: .52, easing: "ease-out" }, { transform: "translateY(-9%) scale(.98,1.04) rotate(-3deg)", offset: .7, easing: "ease-in" }, { transform: "scale(1.02,.96)", offset: .86 }, { transform: "none" }], o);

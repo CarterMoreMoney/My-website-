@@ -239,3 +239,12 @@ footer{background:var(--ink);color:#fff}
 #hold{position:absolute;z-index:1;right:clamp(16px,4vw,48px);bottom:clamp(24px,5vw,48px);color:#fff}
 @media(max-width:699px){.panels{grid-template-columns:1fr}.panels div+div{display:none}.panels img{object-position:50% 20%}}
 .hero{height:88svh}
+
+/* ---------- 3D ---------- */
+.gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero.is3d .pole{display:none}.hero.is3d .swing>svg,.hero.is3d .swing img{opacity:0}
+.stage.is3d .shoe img,.stage.is3d .shadow{opacity:0}.stage.is3d{touch-action:pan-y;cursor:grab;user-select:none}.stage.is3d:active,.stage.is3d .shoe{cursor:inherit}
+.kicks .stage.is3d{height:min(clamp(270px,50vw,560px),54svh)}
+.spin{position:absolute;right:0;top:0;z-index:1;pointer-events:none;font-size:.9375rem;transition:opacity .4s}.spin.used{opacity:0}
+.card .pic,.board{transition:transform .25s ease-out,background .6s}
+.board .slot{transition:translate .25s ease-out}.board .slot.top{translate:calc(var(--px,0)*18px) calc(var(--py,0)*18px)}.board .slot.cap,.board .slot.shoes{translate:calc(var(--px,0)*34px) calc(var(--py,0)*34px)}.board .slot.eyes,.board .slot.bagslot{translate:calc(var(--px,0)*48px) calc(var(--py,0)*48px)}
