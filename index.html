@@ -1,76 +1,141 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ThriftVintage — Home</title>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThriftVintage</title>
+<meta name="description" content="Vintage jackets, hoodies, bags, spectacles, jewellery, socks and caps. Pick your pieces and order on WhatsApp.">
+<meta property="og:title" content="ThriftVintage">
+<meta property="og:image" content="images/trend-plaid.webp">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..700&display=swap">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip" href="#shop">Skip to the shop</a>
 
-<header class="topbar">
-  <div class="nav-row">
-    <div id="hamburger" class="hamburger">☰</div>
-    <a href="#" class="logo">ThriftVintage</a>
-    <div class="top-actions">
-      <button id="search-btn" class="icon-btn">🔍</button>
-      <button id="user-btn" class="icon-btn">👤</button>
-    </div>
-  </div>
-  <nav class="nav-links" id="nav-links">
-    <a href="#collections">Collections</a>
-    <a href="#about">About</a>
-    <a href="#contact">Contact</a>
-  </nav>
-  <div id="search-bar" class="search-bar"><input type="text" placeholder="Search collections..."></div>
+<header class="bar">
+  <a class="logo" href="#top">ThriftVintage</a>
+  <nav aria-label="Main"><a href="#look">Build a look</a><a href="#kicks">Sneakers</a><a href="#brands">Brands</a><a href="#shop">Shop</a><a href="#order">How to order</a><a href="#contact">Contact</a></nav>
+  <button class="round" id="find" aria-label="Search the shop"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+  <button class="bagbtn" id="openbag">Bag <b data-count>0</b></button>
 </header>
 
-<section class="hero">
-  <div class="hero-content">
-    <h1>Luxury Vintage Essentials</h1>
-    <p>Timeless fashion pieces curated for elegance.</p>
-    <a href="#collections" class="hero-btn">Explore Collections</a>
-  </div>
-</section>
+<main id="top">
+  <section class="front" aria-label="Welcome">
+    <div class="panels" id="panels" aria-hidden="true"></div>
+    <div class="fronttext"><h1>Vintage pieces and big-name brands, picked in one place</h1>
+      <div class="acts"><a class="btn light" href="#shop">Shop everything</a><a class="btn clear" href="#look">Build a look</a></div></div>
+    <button class="round" id="hold" aria-label="Pause the photos" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+  </section>
 
-<!-- Slider Animation -->
-<div class="slider" id="trend-slider">
-  <div class="slide active" style="background-image:url('images/slide1.webp');"></div>
-  <div class="slide" style="background-image:url('images/slide2.webp');"></div>
-  <div class="slide" style="background-image:url('images/slide3.webp');"></div>
-  <div class="slider-nav">
-    <button id="prev-slide">&#10094;</button>
-    <button id="next-slide">&#10095;</button>
-  </div>
-</div>
+  <section class="hero" aria-label="Pieces on the rail">
+    <p class="ghost" aria-hidden="true"><span>Thrift</span><span>Vintage</span></p>
+    <div class="pole" aria-hidden="true"></div>
+    <ol class="rail" id="rail" tabindex="0" aria-label="Clothing rail. Use the left and right arrow keys."></ol>
+    <div class="caption">
+      <button class="round" id="prev" aria-label="Previous piece"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="now" aria-live="polite"><h2 id="nowname"></h2><a class="btn" id="nowlink" href="#shop"></a></div>
+      <button class="round" id="next" aria-label="Next piece"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </section>
 
-<section id="collections" class="collections">
-  <h2>Our Collections</h2>
-  <div id="products-container" class="products-grid">
-    <!-- Filled dynamically -->
-  </div>
-</section>
+  <section class="book" id="lookbook">
+    <h2>The lookbook</h2>
+    <ul id="looks" tabindex="0" aria-label="Lookbook photos"></ul>
+  </section>
 
-<section id="about" class="about">
-  <h2>About Us</h2>
-  <p>ThriftVintage celebrates timeless fashion with sustainable elegance.</p>
-</section>
+  <section class="look" id="look">
+    <div class="looktext">
+      <h2>Build a look</h2>
+      <p>Tap any piece to swap it, or shuffle the whole outfit and see what you get.</p>
+      <button class="btn big" id="shuffle">Shuffle the look</button>
+      <fieldset class="sizes"><legend>Your top size</legend><div id="looksizes"></div></fieldset>
+      <fieldset class="sizes"><legend>Your shoe size (EU)</legend><div id="lookshoes"></div></fieldset>
+      <p class="need" id="lookneed" role="alert" hidden>Pick both sizes first.</p>
+      <div class="acts"><button class="btn" id="addlook">Add look to bag</button><a class="btn line" id="sendlook" target="_blank" rel="noopener">Send to a friend</a></div>
+      <p class="vh" id="lookstatus" role="status"></p>
+    </div>
+    <div class="board" id="board"></div>
+  </section>
 
-<section id="contact" class="contact">
-  <h2>Contact Us</h2>
-  <form action="https://getform.io/f/aejlprzb" method="POST">
-    <input name="name" type="text" placeholder="Your Name" required>
-    <input name="email" type="email" placeholder="Your Email" required>
-    <textarea name="message" placeholder="Your Message" required></textarea>
-    <button type="submit">Send Message</button>
-  </form>
-</section>
+  <section class="kicks" id="kicks">
+    <h2>Sneakers</h2>
+    <div class="stage" id="stage"><button class="shoe" id="shoe"><img alt=""></button><i class="shadow" id="shadow"></i></div>
+    <div class="kickinfo"><div><h3 id="kickname" aria-live="polite"></h3><p id="kicknote"></p></div><button class="btn" id="kickopen">Pick my size</button></div>
+    <div class="pairs" id="pairs" role="group" aria-label="Choose a pair"></div>
+  </section>
 
-<footer class="footer"><p>© 2025 ThriftVintage • All Rights Reserved</p></footer>
+  <section class="brands" id="brands">
+    <div class="brandhead"><h2>Shop by brand</h2><p>Pick a brand, tell us what you’re after, and we’ll check what we can get you.</p></div>
+    <ul class="wallof" id="wallof"></ul>
+    <p class="fine">Pictures are stock photos and drawings that show the type of item, not our actual stock. ThriftVintage is an independent shop. Brand names belong to their owners.</p>
+  </section>
 
-<script src="products.js"></script>
-<script src="script.js"></script>
-<script src="script-product.js"></script>
+  <section class="shop" id="shop">
+    <div class="shophead">
+      <h2>The shop</h2>
+      <label class="search"><span class="vh">Search the shop</span><input id="q" type="search" placeholder="Search brands, jackets, caps" autocomplete="off"></label>
+    </div>
+    <div class="filters" id="filters" role="group" aria-label="Collections"></div>
+    <p class="status" id="status" role="status"></p>
+    <div class="grid" id="grid"></div>
+    <button class="btn more" id="more" hidden></button>
+  </section>
+
+  <section class="drop" id="drop">
+    <div class="stick">
+      <div class="scene" aria-hidden="true"><img class="fall" id="fall" src="images/trend-glasses.webp" alt=""></div>
+      <div class="droptext"><h2>Catch them before they’re gone</h2><p>Slim silver frames with lenses that fade from berry to orange.</p><button class="btn" data-room="metal-shades">See the shades</button></div>
+    </div>
+  </section>
+
+  <section class="closer">
+    <div class="closertext"><h2>Look closer</h2><p>Every flower on this clutch is made of tiny beads. Drag the lens over it to see them one by one.</p><button class="btn" data-room="beaded-clutch">See the clutch</button></div>
+    <div class="cloth" id="cloth"><img src="images/trend-clutch.webp" alt="Purple beaded clutch bag with six beaded flowers and a gold clasp" loading="lazy"><div class="lens" id="lens" tabindex="0" role="application" aria-label="Magnifying lens. Move it with the arrow keys."></div></div>
+  </section>
+
+  <section class="order" id="order">
+    <h2>How to order</h2>
+    <ol>
+      <li><h3>Fill your bag</h3><p>Add the pieces you like and pick a size where there’s a choice.</p></li>
+      <li><h3>Send it on WhatsApp</h3><p>Your bag becomes a ready-written message. You press send.</p></li>
+      <li><h3>We confirm with you</h3><p>We reply with the price, the size and how you’ll get it.</p></li>
+    </ol>
+  </section>
+
+  <section class="contact" id="contact">
+    <div><h2>Ask us anything</h2><p>Looking for a certain piece or size? Leave a message here, or chat with us directly.</p><a class="btn wa" id="chat" target="_blank" rel="noopener">Chat on WhatsApp</a></div>
+    <form action="https://getform.io/f/aejlprzb" method="POST">
+      <label for="name">Your name</label><input id="name" name="name" autocomplete="name" required>
+      <label for="email">Your email</label><input id="email" name="email" type="email" autocomplete="email" required>
+      <label for="message">Your message</label><textarea id="message" name="message" rows="5" required></textarea>
+      <button class="btn">Send message</button>
+    </form>
+  </section>
+</main>
+
+<footer><p class="logo">ThriftVintage</p><nav aria-label="Footer"><a href="#look">Build a look</a><a href="#kicks">Sneakers</a><a href="#brands">Brands</a><a href="#shop">Shop</a><a href="#order">How to order</a><a href="#contact">Contact</a></nav><p>© 2026 ThriftVintage</p></footer>
+
+<dialog class="room" id="room" aria-labelledby="roomname"></dialog>
+<dialog class="piece" id="piece" aria-labelledby="pname"></dialog>
+<dialog class="bag" id="bag" aria-labelledby="bagtitle"></dialog>
+
+<svg width="0" height="0" aria-hidden="true" class="defs"><defs>
+<symbol id="d-jacket" viewBox="0 0 100 100"><path d="M36 14 14 26 6 82l14 3 5-34v37h50V51l5 34 14-3-8-56-22-12-14 9z"/><path class="l" d="M36 14l14 18 14-18M50 32v56M31 46h12v9H31zM57 46h12v9H57z"/></symbol>
+<symbol id="d-hoodie" viewBox="0 0 100 100"><path d="M36 20 16 30 6 84l13 3 7-32v33h48V55l7 32 13-3-10-54-20-10C64 8 36 8 36 20z"/><path class="l" d="M36 20c2 12 26 12 28 0M45 29v12M55 29v12M34 74l6-13h20l6 13v6H34z"/></symbol>
+<symbol id="d-glasses" viewBox="0 0 100 100"><path d="M8 40h34v12c0 12-7 18-17 18S8 64 8 52zM58 40h34v12c0 12-7 18-17 18s-17-6-17-18z"/><path class="l" d="M42 46c4-5 12-5 16 0M8 42l-5-6M92 42l5-6M16 47l8 14M66 47l8 14"/></symbol>
+<symbol id="d-bag" viewBox="0 0 100 100"><path d="M12 36h76v46H12z"/><path class="l" d="M12 36c10 26 66 26 76 0M20 36C24 6 76 6 80 36M45 56h10v12H45z"/></symbol>
+<symbol id="d-purse" viewBox="0 0 100 100"><path d="M18 42h64l8 44H10z"/><path class="l" d="M32 50V34c0-24 36-24 36 0v16M12 74h76"/></symbol>
+<symbol id="d-necklace" viewBox="0 0 100 100"><path d="M50 66l10 9-10 15-10-15z"/><path class="l" stroke-dasharray="0 6" stroke-width="5" stroke-linecap="round" d="M20 12c0 34 14 50 30 54 16-4 30-20 30-54"/></symbol>
+<symbol id="d-bracelet" viewBox="0 0 100 100"><circle cx="50" cy="83" r="7"/><ellipse class="l" cx="50" cy="50" rx="38" ry="28" stroke-width="8" stroke-dasharray="10 4"/></symbol>
+<symbol id="d-socks" viewBox="0 0 100 100"><path d="M22 10h22v44L30 80c-6 10-24 4-20-8l12-20zM58 10h22v44L66 80c-6 10-24 4-20-8l12-20z"/><path class="l" d="M22 20h22M22 27h22M58 20h22M58 27h22"/></symbol>
+<symbol id="d-sneaker" viewBox="0 0 100 100"><path d="M10 66V40c8 6 18 6 26-6l8 4c8 12 20 18 34 20 10 2 14 4 14 8zM6 70h88v8H6z"/><path class="l" d="M40 46l-7 7M47 51l-7 7M55 55l-6 7"/></symbol>
+<symbol id="d-cap" viewBox="0 0 100 100"><path d="M22 60c0-46 60-46 62 0l-2 6H36C22 66 10 70 4 76c-2-10 8-15 18-16z"/><path class="l" d="M22 60c20-5 42-5 62 0M53 26c-8 8-11 18-11 30M53 26c8 8 11 18 11 30"/></symbol>
+</defs></svg>
+<script src="catalog.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
