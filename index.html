@@ -1,76 +1,72 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ThriftVintage — Home</title>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThriftVintage</title>
+<meta name="description" content="New ThriftVintage stock is coming soon. Message us on WhatsApp if you’re looking for something now.">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..700&display=swap">
+<style>
+:root{--ink:#111112;--wall:#8fb4cf}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:#fff;font:400 1.0625rem/1.5 "Archivo","Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1,h2,.logo{font-weight:560;font-stretch:118%;letter-spacing:-.035em;line-height:1.02;text-wrap:balance}
+h1{font-size:clamp(2.3rem,6.4vw,5rem)}h2{font-size:clamp(1.9rem,4.6vw,3.2rem)}
+a{color:inherit}:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+header{height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,4vw,48px)}
+.logo{font-size:1.4rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:10px 26px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:inherit;font-weight:560;text-decoration:none;cursor:pointer}
+.btn:hover{background:#3a3a3d}.btn.line{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.btn.line:hover{background:#ffffff40}
+.top{background:var(--wall);min-height:calc(100svh - 66px);display:flex;flex-direction:column;overflow:hidden}
+.rail{position:relative;flex:1;min-height:300px;display:flex;justify-content:center;gap:clamp(10px,3vw,44px)}
+.rail::before{content:"";position:absolute;top:30px;left:0;right:0;height:7px;background:var(--ink)}
+.rail div{position:relative;flex:none;width:clamp(170px,23vw,310px);padding-top:18px;transform-origin:50% 33px;animation:sway 5s ease-in-out infinite alternate}
+.rail div:nth-child(2n){animation-duration:6.2s;animation-delay:-2s}.rail div:nth-child(3n){animation-duration:5.6s;animation-delay:-3.5s}
+.rail svg{display:block;width:100%;height:78px;fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.rail img{display:block;width:100%;margin-top:-8px}.rail .worn img{margin-top:-32px}
+@keyframes sway{from{transform:rotate(-2.6deg)}to{transform:rotate(2.6deg)}}
+.say{padding:28px clamp(16px,4vw,48px) clamp(32px,5vw,56px);display:grid;gap:18px;justify-items:start}
+.say p{max-width:42ch;font-size:1.15rem}.acts{display:flex;flex-wrap:wrap;gap:10px}
+.ask{max-width:1300px;margin:auto;padding:clamp(56px,9vw,110px) clamp(16px,4vw,48px);display:grid;gap:36px}
+.ask>div{display:grid;gap:16px;align-content:start}.ask p{max-width:40ch}
+form{display:grid;gap:6px}label{font-weight:560;margin-top:10px}
+input,textarea{width:100%;min-height:50px;padding:11px 14px;border:1px solid var(--ink);border-radius:10px;font:inherit;color:inherit;background:#fff}form .btn{margin-top:16px;justify-self:start}
+footer{background:var(--ink);color:#fff;padding:40px clamp(16px,4vw,48px);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+@media(min-width:800px){.ask{grid-template-columns:1fr 1fr;gap:80px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
-
-<header class="topbar">
-  <div class="nav-row">
-    <div id="hamburger" class="hamburger">☰</div>
-    <a href="#" class="logo">ThriftVintage</a>
-    <div class="top-actions">
-      <button id="search-btn" class="icon-btn">🔍</button>
-      <button id="user-btn" class="icon-btn">👤</button>
+<header><span class="logo">ThriftVintage</span><a class="btn" href="#ask">Contact</a></header>
+<main>
+  <section class="top">
+    <div class="rail" aria-hidden="true">
+      <div><svg viewBox="0 0 300 78"><path d="M150 42V28c0-7 12-7 12-16a12 12 0 0 0-24-1M62 46h176M84 46v10M216 46v10"/></svg><img src="images/trend-clutch.webp" alt=""></div>
+      <div class="worn"><svg viewBox="0 0 300 78"><path d="M150 36V28c0-7 12-7 12-16a12 12 0 0 0-24-1M150 36 58 70h184z"/></svg><img src="images/trend-rugby.webp" alt=""></div>
+      <div class="worn"><svg viewBox="0 0 300 78"><path d="M150 36V28c0-7 12-7 12-16a12 12 0 0 0-24-1M150 36 58 70h184z"/></svg><img src="images/trend-plaid.webp" alt=""></div>
+      <div class="worn"><svg viewBox="0 0 300 78"><path d="M150 36V28c0-7 12-7 12-16a12 12 0 0 0-24-1M150 36 58 70h184z"/></svg><img src="images/trend-hoodie.webp" alt=""></div>
+      <div><svg viewBox="0 0 300 78"><path d="M150 42V28c0-7 12-7 12-16a12 12 0 0 0-24-1M62 46h176M84 46v10M216 46v10"/></svg><img src="images/shoe-sunrise.webp" alt=""></div>
     </div>
-  </div>
-  <nav class="nav-links" id="nav-links">
-    <a href="#collections">Collections</a>
-    <a href="#about">About</a>
-    <a href="#contact">Contact</a>
-  </nav>
-  <div id="search-bar" class="search-bar"><input type="text" placeholder="Search collections..."></div>
-</header>
-
-<section class="hero">
-  <div class="hero-content">
-    <h1>Luxury Vintage Essentials</h1>
-    <p>Timeless fashion pieces curated for elegance.</p>
-    <a href="#collections" class="hero-btn">Explore Collections</a>
-  </div>
-</section>
-
-<!-- Slider Animation -->
-<div class="slider" id="trend-slider">
-  <div class="slide active" style="background-image:url('images/slide1.webp');"></div>
-  <div class="slide" style="background-image:url('images/slide2.webp');"></div>
-  <div class="slide" style="background-image:url('images/slide3.webp');"></div>
-  <div class="slider-nav">
-    <button id="prev-slide">&#10094;</button>
-    <button id="next-slide">&#10095;</button>
-  </div>
-</div>
-
-<section id="collections" class="collections">
-  <h2>Our Collections</h2>
-  <div id="products-container" class="products-grid">
-    <!-- Filled dynamically -->
-  </div>
-</section>
-
-<section id="about" class="about">
-  <h2>About Us</h2>
-  <p>ThriftVintage celebrates timeless fashion with sustainable elegance.</p>
-</section>
-
-<section id="contact" class="contact">
-  <h2>Contact Us</h2>
-  <form action="https://getform.io/f/aejlprzb" method="POST">
-    <input name="name" type="text" placeholder="Your Name" required>
-    <input name="email" type="email" placeholder="Your Email" required>
-    <textarea name="message" placeholder="Your Message" required></textarea>
-    <button type="submit">Send Message</button>
-  </form>
-</section>
-
-<footer class="footer"><p>© 2025 ThriftVintage • All Rights Reserved</p></footer>
-
-<script src="products.js"></script>
-<script src="script.js"></script>
-<script src="script-product.js"></script>
+    <div class="say">
+      <h1>New stock coming soon</h1>
+      <p>We’re filling the rail with vintage clothes, sneakers and accessories. Looking for something now? Tell us and we’ll check for you.</p>
+      <div class="acts"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/233202451751?text=Hi%20ThriftVintage%2C%20I%27m%20looking%20for%3A%20">Chat on WhatsApp</a><a class="btn line" href="#ask">Send a message</a></div>
+    </div>
+  </section>
+  <section class="ask" id="ask">
+    <div><h2>Tell us what you want</h2><p>Leave the item, your size and your email. We’ll reply when we find it.</p></div>
+    <form action="https://getform.io/f/aejlprzb" method="POST">
+      <label for="name">Your name</label><input id="name" name="name" autocomplete="name" required>
+      <label for="email">Your email</label><input id="email" name="email" type="email" autocomplete="email" required>
+      <label for="message">What are you looking for?</label><textarea id="message" name="message" rows="5" required></textarea>
+      <button class="btn">Send message</button>
+    </form>
+  </section>
+</main>
+<footer><span class="logo">ThriftVintage</span><span>© 2026 ThriftVintage</span></footer>
 </body>
 </html>
