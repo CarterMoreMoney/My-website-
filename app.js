@@ -260,8 +260,8 @@ SLOTS.forEach(place); lookDone();
 new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); SLOTS.forEach(s => s.list.forEach(p => new Image().src = `images/${p.photo}`)); } }, { rootMargin: "400px" }).observe(board);
 
 /* ---------- sneakers: each pair drops in and squashes on landing ---------- */
-const kicks = PIECES.filter(p => p.in === "sneakers" && p.cut && !p.sold).slice(0, 5), shoe = $("#shoe"), shadow = $("#shadow");
-$("#pairs").innerHTML = kicks.map((p, i) => `<button data-pair="${i}" aria-label="${esc(p.name)}" style="background:${paint(p).wall}"><img src="images/${esc(p.photo)}" alt="" loading="lazy"></button>`).join("");
+const kicks = PIECES.filter(p => p.in === "sneakers" && (p.stage || (p.cut && p.stock)) && !p.sold).slice(0, 5), shoe = $("#shoe"), shadow = $("#shadow");
+$("#pairs").innerHTML = kicks.map((p, i) => `<button data-pair="${i}" aria-label="${esc(p.name)}" style="background:${paint(p).wall}"><img ${p.cut ? "" : 'class="full"'} src="images/${esc(p.photo)}" alt="" loading="lazy"></button>`).join("");
 TV.kicks = kicks;
 function stomp(i, quiet) {
   const p = kicks[i]; $("#kicks").style.setProperty("--k", paint(p).wall);

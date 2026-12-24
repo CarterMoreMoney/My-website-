@@ -1,4 +1,5 @@
-/* 3D for the shop: turns each cut-out picture into a rounded, lit shape.
+/* 3D for the shop: real photos hang on a turning rack and stand on a turntable.
+   Photos keep their own light and full sharpness; only the metal is shaded.
    No library needed. If a browser can't do WebGL, the flat version stays. */
 {
 const TV = window.TV, TAU = Math.PI * 2, calm = TV.calm;
@@ -25,7 +26,7 @@ void main(){ vec3 c = tint; float a = 1.;
   if (textured > .5) { vec4 t = texture(map, U); a = clamp((t.a - .5) / max(fwidth(t.a), .001) + .5, 0., 1.); if (a < .04) discard; c = t.rgb / max(t.a, .01); }
   vec3 n = normalize(N), v = normalize(eye - W), l = normalize(vec3(-.45, .75, .7)), h = normalize(l + v);
   float d = max(dot(n, l), 0.), s = pow(max(dot(n, h), 0.), mix(12., 70., gloss)) * mix(.06, .6, gloss), rim = pow(1. - abs(dot(n, v)), 3.);
-  c = c * (.56 + .58 * d) + s + rim * .1 * wall;
+  if (textured > .5) c *= .93 + .1 * d; else c = c * (.56 + .58 * d) + s + rim * .1 * wall;
   c = mix(c, wall, fog); if (mirror > .5) c = mix(c, wall, clamp(.72 + (floorY - W.y) * .4, 0., 1.));
   o = vec4(c, a); }`;
 
@@ -67,38 +68,25 @@ class View {
     for (let i = 0; i < S; i++) { const a = 1 + i * 3, b = a + 3; I.push(0, b, a, a + 1, b + 1, a + 2, a + 2, b + 1, b + 2); }
     return this.mesh(P, N, U, I);
   }
-  /* picture -> puffed shape. The outline is filled like a balloon, so middles are thick and edges round off. */
-  async puff(src, box, thick, flat) {
+  /* a photo as a sheet with rounded corners (or a cut-out), very slightly curved like a hanging print */
+  async sheet(src, box, o = {}) {
     const img = new Image(); img.src = src; await img.decode();
-    const gl = this.gl, k = Math.min(1, 900 / Math.max(img.width, img.height)), cv = document.createElement("canvas"), cx = cv.getContext("2d");
-    cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k); cx.drawImage(img, 0, 0, cv.width, cv.height);
+    const gl = this.gl, asp = o.crop || img.width / img.height, w = box.h ? box.h * asp : box.w, h = w / asp, cv = document.createElement("canvas"), cx = cv.getContext("2d");
+    const from = Math.min(img.width, img.height * asp), max = Math.min(1400, gl.getParameter(gl.MAX_TEXTURE_SIZE)), k = Math.min(1, max / Math.max(from, from / asp));
+    cv.width = Math.round(from * k); cv.height = Math.round(from / asp * k); cx.imageSmoothingQuality = "high";
+    if (o.crop) { cx.beginPath(); cx.roundRect ? cx.roundRect(1, 1, cv.width - 2, cv.height - 2, cv.width * .045) : cx.rect(0, 0, cv.width, cv.height); cx.clip(); }
+    const fy = parseFloat((o.focus || "").split(" ")[1] ?? 50) / 100, iw = img.width * k, ih = img.height * k; cx.drawImage(img, (cv.width - iw) / 2, (cv.height - ih) * fy, iw, ih);
     const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    const asp = img.width / img.height, w = box.h ? box.h * asp : box.w, h = w / asp, G = 120, gw = asp > 1 ? G : Math.max(12, Math.round(G * asp)), gh = asp > 1 ? Math.max(12, Math.round(G / asp)) : G;
-    const small = document.createElement("canvas"), sx = small.getContext("2d", { willReadFrequently: true }); small.width = gw + 1; small.height = gh + 1; sx.drawImage(cv, 0, 0, gw + 1, gh + 1);
-    const px = sx.getImageData(0, 0, gw + 1, gh + 1).data, W = gw + 1, H = gh + 1, inside = new Uint8Array(W * H); let f = new Float32Array(W * H);
-    for (let i = 0; i < W * H; i++) { const x = i % W, y = i / W | 0; inside[i] = px[i * 4 + 3] > 120 && x && y && x < gw && y < gh ? 1 : 0; }
-    for (let r = 0; r < 520; r++) for (let y = 1; y < gh; y++) for (let x = 1; x < gw; x++) { const i = y * W + x; if (inside[i]) f[i] += 1.85 * ((f[i - 1] + f[i + 1] + f[i - W] + f[i + W] + 1) / 4 - f[i]); }
-    let top = 0; f.forEach(v => top = Math.max(top, v));
-    const z = f.map(v => Math.min(1, Math.sqrt(v / top) * (flat ? 1.7 : 1.15)) * thick);
-    /* soften the flat top so the light rolls over it */
-    for (let r = 0; r < 3; r++) for (let y = 1; y < gh; y++) for (let x = 1; x < gw; x++) { const i = y * W + x; if (inside[i]) z[i] = (z[i] * 2 + z[i - 1] + z[i + 1] + z[i - W] + z[i + W]) / 6; }
-    /* bring the outline in to a thin rim */
-    let ring = Uint8Array.from(inside, v => v ? 0 : 1); const RIM = [.03, .3, .52, .69, .82, .92];
-    for (const k of RIM) { const grown = ring.slice(); for (let y = 1; y < gh; y++) for (let x = 1; x < gw; x++) { const i = y * W + x; if (!ring[i] && (ring[i - 1] || ring[i + 1] || ring[i - W] || ring[i + W])) { grown[i] = 1; z[i] = Math.min(z[i], thick * k); } } ring = grown; }
-    for (let r = 0; r < 2; r++) for (let y = 1; y < gh; y++) for (let x = 1; x < gw; x++) { const i = y * W + x; if (inside[i] && inside[i - 1] && inside[i + 1] && inside[i - W] && inside[i + W]) z[i] = (z[i] * 2 + z[i - 1] + z[i + 1] + z[i - W] + z[i + W]) / 6; }
-    const P = [], N = [], U = [], I = [], dx = w / gw, dy = h / gh;
-    for (const side of [1, -1]) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const i = y * W + x, l = z[y * W + Math.max(0, x - 1)], r = z[y * W + Math.min(gw, x + 1)], t = z[Math.max(0, y - 1) * W + x], b = z[Math.min(gh, y + 1) * W + x];
-      let n = [(l - r) / (2 * dx), (b - t) / (2 * dy), 1]; const m = Math.hypot(...n);
-      P.push((x / gw - .5) * w, -y / gh * h, z[i] * side); N.push(n[0] / m, n[1] / m, side / m); U.push(x / gw, y / gh);
-    }
-    for (let s = 0; s < 2; s++) for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { const a = s * W * H + y * W + x, b = a + 1, c = a + W, d = c + 1; s ? I.push(a, b, c, b, d, c) : I.push(a, c, b, b, c, d); }
+    const an = gl.getExtension("EXT_texture_filter_anisotropic"); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    const P = [], N = [], U = [], I = [], X = 16, Y = 20, C = o.curve ?? .07;
+    for (let y = 0; y <= Y; y++) for (let x = 0; x <= X; x++) { const u = x / X * 2 - 1, nx = 4 * C * u / w, m = Math.hypot(nx, 1); P.push(u * w / 2, -y / Y * h, -C * u * u); N.push(nx / m, 0, 1 / m); U.push(x / X, y / Y); }
+    for (let y = 0; y < Y; y++) for (let x = 0; x < X; x++) { const a = y * (X + 1) + x, c = a + X + 1; I.push(a, c, a + 1, a + 1, c, c + 1); }
     return Object.assign(this.mesh(P, N, U, I, tex), { w, h });
   }
   begin(eye, target, fov, wall, floorY, time) {
-    const gl = this.gl, c = this.canvas, dpr = Math.min(devicePixelRatio || 1, 2) * (canvasQuality.get(c) || 1), w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr);
+    const gl = this.gl, c = this.canvas, dpr = Math.min(devicePixelRatio || 1, 2.5) * (canvasQuality.get(c) || 1), w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr);
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.useProgram(this.pr);
     const pitch = Math.atan2(eye[1] - target[1], eye[2] - target[2]), aside = Math.atan2(eye[0] - target[0], eye[2] - target[2]);
@@ -128,9 +116,6 @@ const loop = (canvas, frame) => {
   let near = false; const go = () => { if (near && !on && !document.hidden) { on = true; last = performance.now(); requestAnimationFrame(tick); } };
   new IntersectionObserver(e => { near = e[0].isIntersecting; if (near) go(); else on = false; }).observe(canvas); document.addEventListener("visibilitychange", go);
 };
-const shape = p => p.draw === "sneaker" ? [{ w: 1.62 }, .27, true, .45] : p.draw === "cap" ? [{ w: 1.45 }, .4, false, .15] : p.draw === "glasses" ? [{ w: 1.6 }, .05, true, 1] : p.draw === "purse" ? [{ w: 1.6 }, .2, false, .7]
-  : p.draw === "necklace" ? [{ w: 1.35 }, .04, true, .8] : p.draw === "socks" ? [{ h: 1.4 }, .13, false, .05] : p.in === "jeans" ? [{ h: 1.6 }, .15, false, .1] : [{ h: 1.6 }, .21, false, .1];
-
 /* ---------- the round clothes rack ---------- */
 try {
   const hero = document.querySelector(".hero"), canvas = document.createElement("canvas"); canvas.className = "gl"; canvas.setAttribute("aria-hidden", "true");
@@ -138,8 +123,8 @@ try {
   const n = TV.hung.length, R = Math.max(2.4, n * .275), TOP = 1.25, FLOOR = -.98, ringPts = r => Array.from({ length: 80 }, (_, i) => [Math.sin(i / 80 * TAU) * r, 0, Math.cos(i / 80 * TAU) * r]);
   const ring = v.tube(ringPts(R), .035, true), pole = v.tube([[0, 0, 0], [0, FLOOR - TOP, 0]], .05), spoke = v.tube([[0, 0, 0], [0, 0, R]], .022), base = v.disc(.75, .05);
   const hook = [[-.05, .01, 0], [-.045, .05, 0], [0, .075, 0], [.045, .05, 0], [.045, .01, 0], [0, -.05, 0], [0, -.13, 0]];
-  const hanger = v.tube([...hook, [-.46, -.33, 0], [-.44, -.36, 0], [.44, -.36, 0], [.46, -.33, 0], [0, -.13, 0]], .015), bar = v.tube([...hook, [0, -.16, 0], [-.4, -.16, 0], [.4, -.16, 0]], .015), clip = v.tube([[0, -.15, .03], [0, -.27, .03]], .028);
-  const goods = TV.hung.map(() => null); TV.hung.forEach((p, i) => { const s = shape(p); setTimeout(() => v.puff(`images/${p.photo}`, ...s).then(m => goods[i] = m).catch(() => {}), i * 60); });
+  const bar = v.tube([...hook, [0, -.16, 0], [-.4, -.16, 0], [.4, -.16, 0]], .015), clip = v.tube([[0, -.15, .03], [0, -.27, .03]], .028);
+  const goods = TV.hung.map(() => null); TV.hung.forEach((p, i) => setTimeout(() => v.sheet(`images/${p.photo}`, p.cut ? { w: 1.5 } : { h: 1.62 }, p.cut ? { curve: 0 } : { crop: .8, focus: p.focus }).then(m => goods[i] = m).catch(() => {}), i * 60));
   let pos = TV.rail.scrollLeft / TV.pitch(), spin = calm ? 0 : 5, mx = 0, my = 0, sx = 0, sy = 0;
   hero.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; const r = hero.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width * 2 - 1; my = (e.clientY - r.top) / r.height * 2 - 1; }); hero.addEventListener("pointerleave", () => mx = my = 0);
   loop(canvas, (t, dt) => {
@@ -150,9 +135,9 @@ try {
     v.draw(ring, move(0, TOP, 0), metal); v.draw(pole, move(0, TOP, 0), { ...metal, fog: .3 }); for (let k = 0; k < 3; k++) v.draw(spoke, all(move(0, TOP, 0), ry(turn + k * TAU / 3)), { ...metal, fog: .3 }); v.draw(base, move(0, FLOOR + .05, 0), { ...metal, fog: .35, flip: false });
     TV.hung.forEach((p, i) => {
       const a = (i - pos - spin) / n * TAU, c = Math.cos(a), front = Math.max(0, c * 6 - 5), swing = TV.items[i].a, m = goods[i], fog = (1 - c) * .33;
-      const M = all(move(Math.sin(a) * (R + front * .35), TOP, c * (R + front * .35)), rz(swing * .8), ry(Math.sin(a) * .85 + front * (sx * .75 + (calm ? .25 : Math.sin(t * .7) * .28)) - speed * .05), rx(front * sy * .18));
-      const worn = p.hanger; v.draw(worn ? hanger : bar, M, { ...metal, fog }); if (!worn) for (const x of [-.32, .32]) v.draw(clip, mul(M, move(x, 0, 0)), { ...metal, fog });
-      if (m) v.draw(m, mul(M, move(0, worn ? -.17 : -.23, 0)), { gloss: shape(p)[3], fog, flip: false, wave: calm || !["jacket", "hoodie"].includes(p.draw) ? 0 : .02 + Math.min(.05, Math.abs(speed) * .02), bend: -swing * .5 });
+      const M = all(move(Math.sin(a) * (R + front * .35), TOP, c * (R + front * .35)), rz(swing * .8), ry(Math.sin(a) * .8 + front * (sx * .4 + (calm ? 0 : Math.sin(t * .7) * .13)) - speed * .05), rx(front * sy * .1));
+      v.draw(bar, M, { ...metal, fog }); for (const x of [-.34, .34]) v.draw(clip, mul(M, move(x, 0, 0)), { ...metal, fog });
+      if (m) v.draw(m, mul(M, move(0, -.22, .02)), { fog, flip: false, wave: calm || p.cut ? 0 : .012 + Math.min(.05, Math.abs(speed) * .02), bend: p.cut ? 0 : -swing * .3 });
     });
   });
 } catch (e) { document.querySelector(".hero").classList.remove("is3d"); document.querySelector(".hero .gl")?.remove(); console.info("Flat rail:", e.message); }
@@ -161,24 +146,24 @@ try {
 try {
   const stage = document.querySelector("#stage"); if (stage && TV.kicks?.length) {
     const canvas = document.createElement("canvas"); canvas.className = "gl"; canvas.setAttribute("aria-hidden", "true"); const v = new View(canvas); stage.prepend(canvas); stage.classList.add("is3d");
-    const hint = document.createElement("p"); hint.className = "spin"; hint.textContent = "Drag to spin"; stage.append(hint);
+    const hint = document.createElement("p"); hint.className = "spin"; hint.textContent = "Drag to turn"; stage.append(hint);
     canvas.addEventListener("gone", () => { stage.classList.remove("is3d"); canvas.remove(); hint.remove(); });
-    const shoes = [], load = i => shoes[i] ||= { p: v.puff(`images/${TV.kicks[i].photo}`, { w: 2 }, .33, true).then(m => shoes[i].m = m).catch(() => {}) };
+    const shoes = [], load = i => shoes[i] ||= { p: v.sheet(`images/${TV.kicks[i].photo}`, TV.kicks[i].cut ? { w: 1.95 } : { h: 1.5 }, TV.kicks[i].cut ? { curve: 0 } : { crop: .8, focus: TV.kicks[i].focus }).then(m => shoes[i].m = m).catch(() => {}) };
     const plate = v.disc(1.28, .07), edge = v.tube(Array.from({ length: 72 }, (_, i) => [Math.sin(i / 72 * TAU) * 1.28, 0, Math.cos(i / 72 * TAU) * 1.28]), .012, true);
-    let at = TV.pair || 0, yaw = -.45, vel = 0, y = 0, vy = 0, squash = 0, hold = null, dragged = false, idle = 0;
+    let at = TV.pair || 0, yaw = 0, y = 0, vy = 0, squash = 0, hold = null, dragged = false, idle = 0;
     new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); TV.kicks.forEach((_, i) => setTimeout(() => load(i), i * 120)); } }, { rootMargin: "600px" }).observe(stage); 
-    document.addEventListener("pair", e => { at = e.detail; load(at); yaw = -.45; vel = 0; idle = 0; if (!calm) { y = 1.7; vy = 0; vel = 5; } });
+    document.addEventListener("pair", e => { at = e.detail; load(at); yaw = 0; idle = 0; if (!calm) { y = 1.7; vy = 0; yaw = .5; } });
     stage.addEventListener("pointerdown", e => { hold = e.clientX; dragged = false; });
-    addEventListener("pointermove", e => { if (hold === null) return; const d = e.clientX - hold; if (Math.abs(d) > 4 || dragged) { dragged = true; yaw += d * .011; vel = d * .5; hold = e.clientX; idle = 0; hint.classList.add("used"); } });
+    addEventListener("pointermove", e => { if (hold === null) return; const d = e.clientX - hold; if (Math.abs(d) > 4 || dragged) { dragged = true; yaw = Math.max(-.72, Math.min(.72, yaw + d * .006)); hold = e.clientX; idle = 0; hint.classList.add("used"); } });
     for (const k of ["pointerup", "pointercancel"]) addEventListener(k, () => hold = null);
     stage.addEventListener("click", e => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
     loop(canvas, (t, dt) => {
       const wall = rgb(document.querySelector("#kicks"), "background-color"), asp = canvas.clientWidth / canvas.clientHeight, s = shoes[at]?.m; idle += dt;
-      if (hold === null) { yaw += vel * dt; vel *= Math.exp(-dt * 2.4); if (!calm && idle > 1.2) yaw += (Math.round(yaw / Math.PI) * Math.PI + Math.sin(t * .6) * .62 - yaw) * Math.min(1, dt * 1.2); }
+      if (hold === null) yaw += ((calm ? 0 : Math.sin(t * .8) * .16) - yaw) * Math.min(1, dt * 3);
       for (let k = 0; k < 4; k++) { const q = dt / 4; vy -= 17 * q; y += vy * q; if (y < 0 && k < 3) break; } if (y < 0) { if (vy < -1) squash = Math.min(.22, -vy * .035); y = 0; vy = vy < -1.2 ? -vy * .34 : 0; } squash *= Math.exp(-dt * 9);
       v.begin([0, 1.05, Math.max(5, 9 / asp)], [0, .5, 0], .34, wall, 0, 0);
-      const T = ry(yaw - .42 * Math.sin(2 * yaw)); /* linger on the two sides, pass quickly through the thin edge */ v.draw(plate, move(0, 0, 0), { tint: wall.map(c => c * .9 + .1), gloss: .35, flip: false }); v.draw(edge, move(0, 0, 0), { tint: [1, 1, 1], gloss: .9, flip: false });
-      if (s) { const S = size(1); S[0] = S[10] = 1 + squash * .4; S[5] = 1 - squash; v.draw(s, all(move(0, y + .01, 0), S, T, move(0, s.h, 0)), { gloss: .4 }); }
+      const T = ry(yaw); v.draw(plate, move(0, 0, 0), { tint: wall.map(c => c * .9 + .1), gloss: .35, flip: false }); v.draw(edge, move(0, 0, 0), { tint: [1, 1, 1], gloss: .9, flip: false });
+      if (s) { const S = size(1); S[0] = S[10] = 1 + squash * .4; S[5] = 1 - squash; v.draw(s, all(move(0, y + .01, 0), S, T, move(0, s.h, 0)), {}); }
     });
   }
 } catch (e) { document.querySelector("#stage")?.classList.remove("is3d"); document.querySelector("#stage .gl")?.remove(); console.info("Flat sneaker:", e.message); }

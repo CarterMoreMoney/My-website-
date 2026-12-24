@@ -248,3 +248,5 @@ footer{background:var(--ink);color:#fff}
 .spin{position:absolute;right:0;top:0;z-index:1;pointer-events:none;font-size:.9375rem;transition:opacity .4s}.spin.used{opacity:0}
 .card .pic,.board{transition:transform .25s ease-out,background .6s}
 .board .slot{transition:translate .25s ease-out}.board .slot.top{translate:calc(var(--px,0)*18px) calc(var(--py,0)*18px)}.board .slot.cap,.board .slot.shoes{translate:calc(var(--px,0)*34px) calc(var(--py,0)*34px)}.board .slot.eyes,.board .slot.bagslot{translate:calc(var(--px,0)*48px) calc(var(--py,0)*48px)}
+.pairs button:has(.full){padding:0;overflow:hidden}.pairs img.full{object-fit:cover}
+.stage:not(.is3d) .shoe img{border-radius:14px}
