@@ -194,18 +194,31 @@ document.addEventListener("click", e => {
 
 /* ---------- front photos: panels wipe to a new look, one at a time ---------- */
 {
-  const box = $("#panels"), pics = LOOKS.filter(l => find(l.piece)), hold = $("#hold"); let next = 3, turn = 0, paused = calm;
-  box.innerHTML = [0, 1, 2].map(i => `<div><img src="images/${esc(pics[i % pics.length].photo)}" alt=""></div>`).join("");
+  const box = $("#panels"), lead = ["racing-jacket", "puma-bucket", "fair-isle"], rank = l => (lead.indexOf(l.piece) + 1) || 9, pics = LOOKS.filter(l => find(l.piece)).sort((a, b) => rank(a) - rank(b)), hold = $("#hold"); let next = 3, turn = 0, paused = calm;
+  box.innerHTML = [0, 1, 2].map(i => pics[i % pics.length]).map(l => `<button data-room="${l.piece}"><i><img src="images/${esc(l.photo)}" alt=""></i><span>${esc(full(find(l.piece)))}</span></button>`).join("");
   const seen = () => innerWidth < 700 ? 1 : 3;
   const swap = async () => {
     if (paused || document.hidden || scrollY > innerHeight || document.querySelector("dialog[open]")) return;
-    const p = box.children[turn++ % seen()], img = new Image(); img.alt = ""; img.src = `images/${pics[next++ % pics.length].photo}`;
+    const b = box.children[turn++ % seen()], p = b.firstChild, l = pics[next++ % pics.length], img = new Image(); img.alt = ""; img.src = `images/${l.photo}`;
     try { await img.decode(); } catch { return; }
-    p.append(img);
+    p.append(img); b.dataset.room = l.piece; b.lastChild.textContent = full(find(l.piece));
     img.animate([{ clipPath: "inset(100% 0 0 0)", transform: "scale(1.12)" }, { clipPath: "inset(0)", transform: "none" }], { duration: 1100, easing: "cubic-bezier(.7,0,.15,1)" }).finished.then(() => { while (p.children.length > 1) p.firstChild.remove(); });
   };
   if (calm) hold.hidden = true; else setInterval(swap, 2800);
   hold.onclick = () => { paused = !paused; hold.setAttribute("aria-pressed", paused); hold.setAttribute("aria-label", paused ? "Play the photos" : "Pause the photos"); hold.querySelector("path").setAttribute("d", paused ? "M8 5l11 7-11 7z" : "M9 6v12M15 6v12"); };
+}
+
+/* the small logo appears once the big one has scrolled away */
+new IntersectionObserver(e => $(".bar").classList.toggle("past", !e[0].isIntersecting), { rootMargin: "-60px 0px 0px" }).observe($("#masthead"));
+
+/* ---------- contents ---------- */
+{
+  const first = c => PIECES.find(p => within(p, c.id) && p.photo && !p.cut) || PIECES.find(p => within(p, c.id) && p.photo), img = $("#tocpic img");
+  $("#toc").innerHTML = COLLECTIONS.map(c => { const n = PIECES.filter(p => within(p, c.id)).length; return `<li><button data-toc="${c.id}"><b>${esc(c.name)}</b><span>${n}<span class="vh"> pieces</span></span></button></li>`; }).join("");
+  const peek = e => { const b = e.target.closest("[data-toc]"), p = b && first(COLLECTIONS.find(c => c.id === b.dataset.toc)); if (!p) return; img.src = `images/${p.photo}`; img.parentNode.style.cssText = tone(p); img.style.objectFit = p.cut || p.whole ? "contain" : ""; };
+  $("#toc").onclick = e => { const b = e.target.closest("[data-toc]"); if (b) enter(b.dataset.toc, null, e); };
+  $("#toc").onpointerover = peek; $("#toc").addEventListener("focusin", peek);
+  peek({ target: $('[data-toc="jackets"]') });
 }
 
 /* ---------- lookbook ---------- */

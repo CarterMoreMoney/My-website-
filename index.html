@@ -11,12 +11,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..700&display=swap">
+<link rel="preload" href="fonts/gloock.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#shop">Skip to the shop</a>
 
 <header class="bar">
+  <a class="tocontents" href="#contents">Contents</a>
   <a class="logo" href="#top">ThriftVintage</a>
   <nav aria-label="Main"><a href="#look">Build a look</a><a href="#kicks">Sneakers</a><a href="#brands">Brands</a><a href="#shop">Shop</a><a href="#order">How to order</a><a href="#contact">Contact</a></nav>
   <button class="round" id="find" aria-label="Search the shop"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
@@ -25,14 +27,20 @@
 
 <main id="top">
   <section class="front" aria-label="Welcome">
-    <div class="panels" id="panels" aria-hidden="true"></div>
-    <div class="fronttext"><h1>Vintage pieces and big-name brands, picked in one place</h1>
-      <div class="acts"><a class="btn light" href="#shop">Shop everything</a><a class="btn clear" href="#look">Build a look</a></div></div>
+    <p class="masthead" id="masthead">ThriftVintage</p>
+    <div class="panels" id="panels"></div>
     <button class="round" id="hold" aria-label="Pause the photos" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+    <div class="fronttext"><h1>Vintage pieces and big-name brands, picked in one place</h1>
+      <div class="acts"><a class="btn" href="#shop">Shop everything</a><a class="btn line" href="#look">Build a look</a></div></div>
+  </section>
+
+  <section class="contents" id="contents">
+    <h2>Contents</h2>
+    <ul id="toc"></ul>
+    <div class="tocpic" id="tocpic" aria-hidden="true"><img alt=""></div>
   </section>
 
   <section class="hero" aria-label="Pieces on the rail">
-    <p class="ghost" aria-hidden="true"><span>Thrift</span><span>Vintage</span></p>
     <div class="pole" aria-hidden="true"></div>
     <ol class="rail" id="rail" tabindex="0" aria-label="Clothing rail. Use the left and right arrow keys."></ol>
     <div class="caption">
@@ -40,6 +48,26 @@
       <div class="now" aria-live="polite"><h2 id="nowname"></h2><a class="btn" id="nowlink" href="#shop"></a></div>
       <button class="round" id="next" aria-label="Next piece"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
+  </section>
+
+  <section class="story denim">
+    <button class="shot a" data-room="patch-denim"><img src="images/look-denim.webp" alt="Couple back to back in patchwork denim jackets and bold glasses" loading="lazy"><span>Patchwork denim jacket</span></button>
+    <div class="words"><h2>Denim on denim</h2><p>Patchwork blue on top, faded blue underneath. Add pink high-tops so it isn’t all one colour.</p><button class="btn line" data-room="patch-denim">See the jackets</button></div>
+    <button class="shot b" data-room="jordan-pink"><img src="images/look-jordan.webp" alt="Woman in denim holding a pair of pink Jordan high-tops" loading="lazy"><span>Jordan 1 High, pink</span></button>
+  </section>
+
+  <section class="story layers">
+    <div class="words"><h2>Harmattan layers</h2><p>Cool, dusty mornings call for one good layer. Go long and black to dress up, or fuzzy and checked to keep it easy.</p><button class="btn light" data-room="check-coat">See the layers</button></div>
+    <button class="shot a" data-room="coat-black"><img src="images/look-coats.webp" alt="Man in a long black coat and white roll neck among autumn trees" loading="lazy"><span>Stand-collar coat, black</span></button>
+    <button class="shot b" data-room="check-coat"><img src="images/look-check.webp" alt="Man by a lake in a fuzzy mustard check jacket" loading="lazy"><span>Fuzzy check jacket</span></button>
+  </section>
+
+  <section class="story gold">
+    <button class="shot b" data-room="puma-bucket"><img src="images/look-hat.webp" alt="Woman in a navy Puma bucket hat, round shades and gold bangles" loading="lazy"><span>Puma bucket hat, navy</span></button>
+    <div class="words"><h2>Pile it on</h2><p>Rings, chains and a watch, all at once. Start with one gold-tone chain and keep adding.</p><button class="btn line" data-room="gold-chains">See the jewellery</button></div>
+    <button class="shot a" data-room="gold-chains"><img src="images/look-jewels.webp" alt="Man choosing from a red velvet case of rings, chains and watches" loading="lazy"><span>Gold-tone chains</span></button>
+    <button class="shot c" data-room="watch-mk"><img src="images/look-beads.webp" alt="Silver-tone watch lying on bright beads and bangles" loading="lazy"><span>Michael Kors chronograph</span></button>
+    <p class="fine">These are sample photos that show the style. Ask us what we have in stock.</p>
   </section>
 
   <section class="book" id="lookbook">
