@@ -314,4 +314,5 @@ footer .logo{font-size:clamp(2.4rem,7vw,4.4rem);width:100%}
 .bagbtn{white-space:nowrap;flex:none}
 @media(max-width:799px){.bar{gap:6px}.bar .logo{font-size:1.25rem}.bagbtn{padding:0 12px}.tocontents{font-size:.9375rem}}
 :root{scroll-padding-top:59px}
-@media(max-width:1039px){.bar nav{display:none}.bar .logo{margin:0 auto}}
+@media(max-width:1199px){.bar nav{display:none}.bar .logo{margin:0 auto}}
+.bar nav a{white-space:nowrap}
